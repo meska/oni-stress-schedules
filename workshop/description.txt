@@ -1,5 +1,6 @@
 [h1]Stress Schedules[/h1]
-[b]Current version: 2.3.1[/b]
+[b]Current version: 2.3.2[/b]
+[b]Version 2.3.2:[/b] Keeps the configured minimum workforce independently on every inhabited asteroid.
 [b]Version 2.3.1:[/b] Prevents the Schedules screen from crashing on destroyed duplicant references that survive ONI's standard cleanup.
 [b]Version 2.3:[/b] Adds a built-in self-updater that bypasses stale ONI legacy Workshop caches, validates the current Steam package, preserves configuration, and installs it safely after restart.
 
@@ -15,7 +16,7 @@ Automatically gives stressed duplicants more downtime and restores their origina
 [*]Uses separate entry and recovery thresholds to avoid rapid schedule switching.
 [*]Restores each duplicant's previous schedule after recovery.
 [*]Supports both standard and Bionic duplicants.
-[*]Keeps at least one duplicant working during colony-wide stress; the minimum is configurable.
+[*]Keeps at least one duplicant working on each inhabited asteroid during stress; the minimum is configurable.
 [*]Safely updates assignments while the Schedules screen is open.
 [*]Cleans stale duplicant assignments before loading or opening the Schedules screen.
 [*]Thresholds can be customized from the in-game [b]Options[/b] button.

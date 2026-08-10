@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.3.2 - 2026-08-11
+
+### Fixed
+
+- Enforced the minimum working duplicant count independently on every
+  inhabited asteroid instead of across the whole cluster.
+
 ## 2.3.1 - 2026-08-05
 
 ### Fixed

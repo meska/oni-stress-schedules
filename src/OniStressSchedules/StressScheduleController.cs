@@ -85,7 +85,7 @@ namespace OniStressSchedules
                 ? StressMode.Stressed
                 : StressPolicy.Decide(state.Mode, stress.value, config);
             if (desiredMode != StressMode.Normal
-                && NeedsWorkingProtection(manager, currentSchedule))
+                && NeedsWorkingProtection(identity, manager, currentSchedule))
             {
                 if (IsManagedSchedule(currentSchedule))
                 {
@@ -277,10 +277,14 @@ namespace OniStressSchedules
         }
 
         private static bool NeedsWorkingProtection(
+            MinionIdentity identity,
             ScheduleManager manager,
             Schedule currentSchedule)
         {
-            var workingDuplicants = Components.LiveMinionIdentities.Items.Count(
+            var worldId = ClusterUtil.GetMyWorldId(identity.gameObject);
+            var workingDuplicants = Components.LiveMinionIdentities
+                .GetWorldItems(worldId, false)
+                .Count(
                 identity =>
                 {
                     var schedulable = identity?.GetComponent<Schedulable>();
@@ -288,6 +292,7 @@ namespace OniStressSchedules
                         && !IsManagedSchedule(manager.GetSchedule(schedulable));
                 });
 
+            // Ogni asteroid ga da tegnirse el so minimo de gente che lavora.
             return WorkforcePolicy.NeedsWorkingProtection(
                 IsManagedSchedule(currentSchedule),
                 workingDuplicants,

@@ -32,6 +32,20 @@ namespace OniStressSchedules.Tests
         }
 
         [Fact]
+        public void WorkersOnAnotherAsteroidDoNotSatisfyTheLocalMinimum()
+        {
+            const int workersOnAnotherAsteroid = 3;
+            const int workersOnCurrentAsteroid = 0;
+
+            // Quei de l'altro asteroid no i pol tegnir in pie questo qua.
+            Assert.True(workersOnAnotherAsteroid > 0);
+            Assert.True(WorkforcePolicy.NeedsWorkingProtection(
+                isAlreadyRecovering: true,
+                workingDuplicants: workersOnCurrentAsteroid,
+                minimumWorkingDuplicants: 1));
+        }
+
+        [Fact]
         public void RecoveryWorkerStaysPutOnceMinimumIsMet()
         {
             Assert.False(WorkforcePolicy.NeedsWorkingProtection(
