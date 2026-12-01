@@ -162,7 +162,7 @@ namespace OniStressSchedules
                 if (!TryValidatePackage(DownloadPath, out string remoteVersion))
                 {
                     TryDelete(DownloadPath);
-                    Finish("The downloaded Workshop package was invalid");
+                    Finish("The downloaded Workshop package was invalid (" + lastValidationFailure + ")");
                     return;
                 }
 
@@ -211,6 +211,14 @@ namespace OniStressSchedules
             }
         }
 
+        private static string lastValidationFailure = "unknown";
+
+        private static bool Fail(string reason)
+        {
+            lastValidationFailure = reason;
+            return false;
+        }
+
         private static bool TryValidatePackage(string packagePath, out string version)
         {
             version = null;
@@ -219,7 +227,7 @@ namespace OniStressSchedules
             {
                 var packageInfo = new FileInfo(packagePath);
                 if (!packageInfo.Exists || packageInfo.Length < 1L || packageInfo.Length > 50L * 1024L * 1024L)
-                    return false;
+                    return Fail("package file missing, empty or too large");
 
                 using (var package = ZipFile.Read(packagePath))
                 {
@@ -228,7 +236,7 @@ namespace OniStressSchedules
                     ZipEntry assembly = package[ExpectedAssembly];
                     if (metadata == null || manifest == null || assembly == null || assembly.UncompressedSize < 1L
                         || assembly.UncompressedSize > 20L * 1024L * 1024L)
-                        return false;
+                        return Fail("mod_info.yaml, mod.yaml or the assembly is missing from the archive");
 
                     long totalSize = 0L;
                     foreach (ZipEntry entry in package)
@@ -236,10 +244,10 @@ namespace OniStressSchedules
                         if (!WorkshopUpdatePolicy.IsSafeArchivePath(entry.FileName)
                             || entry.UncompressedSize < 0L
                             || entry.UncompressedSize > 50L * 1024L * 1024L)
-                            return false;
+                            return Fail("unsafe archive path or oversized entry");
                         totalSize += entry.UncompressedSize;
                         if (totalSize > 100L * 1024L * 1024L)
-                            return false;
+                            return Fail("archive expands beyond the size limit");
                     }
 
                     using (Stream stream = metadata.OpenReader())
@@ -255,7 +263,7 @@ namespace OniStressSchedules
                     {
                         Match match = StaticIdLine.Match(reader.ReadToEnd());
                         if (!match.Success || match.Groups["id"].Value != ExpectedStaticId)
-                            return false;
+                            return Fail("staticID in mod.yaml does not match");
                     }
 
                     TryDeleteDirectory(validationPath);
@@ -263,7 +271,7 @@ namespace OniStressSchedules
                 }
 
                 if (string.IsNullOrEmpty(version))
-                    return false;
+                    return Fail("no version found in mod_info.yaml");
 
                 AssemblyName assemblyName = AssemblyName.GetAssemblyName(Path.Combine(validationPath, ExpectedAssembly));
                 var expectedVersion = new System.Version(version);
@@ -272,7 +280,7 @@ namespace OniStressSchedules
                     || assemblyName.Version.Major != expectedVersion.Major
                     || assemblyName.Version.Minor != expectedVersion.Minor
                     || assemblyName.Version.Build != expectedVersion.Build)
-                    return false;
+                    return Fail("assembly identity mismatch: " + assemblyName.Name + " " + assemblyName.Version + " vs manifest version " + version);
             }
             catch (Exception exception) when (exception is IOException
                 || exception is UnauthorizedAccessException
@@ -280,7 +288,7 @@ namespace OniStressSchedules
                 || exception is BadImageFormatException
                 || exception is ArgumentException)
             {
-                return false;
+                return Fail("exception " + exception.GetType().Name + ": " + exception.Message);
             }
             finally
             {
